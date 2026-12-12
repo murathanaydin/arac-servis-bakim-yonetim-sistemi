@@ -6,9 +6,9 @@ module com.aracservis {
 
     // FXML controller'larına JavaFX'in erişebilmesi için
     opens com.aracservis to javafx.fxml;
-    // Not: controller ve model paketleri içine sınıf eklendikçe (Adım 2)
-    // buraya "opens com.aracservis.controller to javafx.fxml;" ve
-    // "opens com.aracservis.model to javafx.base;" satırları eklenecek.
+    opens com.aracservis.controller to javafx.fxml;
+    // TableView'in model alanlarını okuyabilmesi için (sonraki adımlar)
+    opens com.aracservis.model to javafx.base;
 
     exports com.aracservis;
 }

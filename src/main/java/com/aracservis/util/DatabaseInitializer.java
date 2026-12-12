@@ -56,18 +56,18 @@ public final class DatabaseInitializer {
     }
 
     private static void seedData(Connection conn) throws SQLException {
-        // Hiç yönetici yoksa varsayılan yönetici hesabı oluştur
+        // Her rol için hiç kullanıcı yoksa bir demo hesap oluştur (test ve sunum için)
         if (count(conn, "SELECT COUNT(*) FROM kullanicilar WHERE rol = 'YONETICI'") == 0) {
-            String sql = "INSERT INTO kullanicilar (ad, soyad, email, telefon, sifre_hash, rol) VALUES (?,?,?,?,?,?)";
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, "Sistem");
-                ps.setString(2, "Yöneticisi");
-                ps.setString(3, "admin@aracservis.com");
-                ps.setString(4, "05000000000");
-                ps.setString(5, PasswordUtil.hash("admin123"));
-                ps.setString(6, "YONETICI");
-                ps.executeUpdate();
-            }
+            demoKullaniciEkle(conn, "Sistem", "Yöneticisi", "admin@aracservis.com",
+                    "05000000000", "admin123", "YONETICI");
+        }
+        if (count(conn, "SELECT COUNT(*) FROM kullanicilar WHERE rol = 'PERSONEL'") == 0) {
+            demoKullaniciEkle(conn, "Ahmet", "Usta", "personel@aracservis.com",
+                    "05001112233", "personel123", "PERSONEL");
+        }
+        if (count(conn, "SELECT COUNT(*) FROM kullanicilar WHERE rol = 'MUSTERI'") == 0) {
+            demoKullaniciEkle(conn, "Ayşe", "Yılmaz", "musteri@aracservis.com",
+                    "05004445566", "musteri123", "MUSTERI");
         }
 
         // Servis türleri boşsa örnek türleri ekle
@@ -89,6 +89,20 @@ public final class DatabaseInitializer {
                 }
                 ps.executeBatch();
             }
+        }
+    }
+
+    private static void demoKullaniciEkle(Connection conn, String ad, String soyad, String email,
+                                          String telefon, String sifre, String rol) throws SQLException {
+        String sql = "INSERT INTO kullanicilar (ad, soyad, email, telefon, sifre_hash, rol) VALUES (?,?,?,?,?,?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, ad);
+            ps.setString(2, soyad);
+            ps.setString(3, email);
+            ps.setString(4, telefon);
+            ps.setString(5, PasswordUtil.hash(sifre));
+            ps.setString(6, rol);
+            ps.executeUpdate();
         }
     }
 

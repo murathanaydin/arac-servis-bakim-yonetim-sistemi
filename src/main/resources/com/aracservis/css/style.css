@@ -1,0 +1,137 @@
+/* ===== Genel ===== */
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #f3f5f8;
+    -renk-ana: #1f5f99;
+    -renk-ana-koyu: #174a78;
+    -renk-yazi: #1e2a36;
+    -renk-ikincil-yazi: #5b6b7b;
+}
+
+.label { -fx-text-fill: -renk-yazi; }
+
+.text-field, .password-field, .combo-box, .date-picker {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #cfd8e3;
+    -fx-background-color: white;
+    -fx-padding: 7 10;
+}
+.text-field:focused, .password-field:focused {
+    -fx-border-color: -renk-ana;
+}
+
+/* ===== Kartlar ===== */
+.kart {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 28;
+    -fx-effect: dropshadow(gaussian, rgba(15, 35, 60, 0.12), 18, 0, 0, 4);
+}
+
+.uygulama-basligi { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -renk-ana-koyu; }
+.sayfa-basligi    { -fx-font-size: 20px; -fx-font-weight: bold; }
+.aciklama         { -fx-text-fill: -renk-ikincil-yazi; }
+.alan-etiketi     { -fx-font-weight: bold; -fx-font-size: 12px; }
+.bilgi-metni      { -fx-line-spacing: 4; -fx-text-fill: -renk-ikincil-yazi; }
+
+.hata-mesaji {
+    -fx-text-fill: #a12a2a;
+    -fx-background-color: #fdecec;
+    -fx-background-radius: 6;
+    -fx-padding: 8 10;
+}
+.basari-mesaji {
+    -fx-text-fill: #1d6b3a;
+    -fx-background-color: #e7f6ec;
+    -fx-background-radius: 6;
+    -fx-padding: 8 10;
+}
+
+/* ===== Butonlar ===== */
+.birincil-buton {
+    -fx-background-color: -renk-ana;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 9 18;
+    -fx-cursor: hand;
+}
+.birincil-buton:hover { -fx-background-color: -renk-ana-koyu; }
+
+.ikincil-buton {
+    -fx-background-color: white;
+    -fx-text-fill: -renk-yazi;
+    -fx-border-color: #cfd8e3;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+.ikincil-buton:hover { -fx-background-color: #eef2f6; }
+
+/* ===== Giriş / kayıt ===== */
+.giris-arkaplan {
+    -fx-background-color: linear-gradient(to bottom right, #1f5f99, #2c8ac9);
+}
+.giris-karti { -fx-padding: 34; }
+
+/* ===== Ana ekran ===== */
+.ust-bar {
+    -fx-background-color: -renk-ana-koyu;
+    -fx-padding: 10 20;
+}
+.ust-bar-baslik  { -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; }
+.ust-bar-kullanici { -fx-text-fill: white; -fx-font-weight: bold; }
+.ust-bar-rol     { -fx-text-fill: #b9d3ea; -fx-font-size: 11px; }
+.panel-rozeti {
+    -fx-text-fill: white;
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+    -fx-background-radius: 10;
+    -fx-padding: 2 10;
+    -fx-font-size: 11px;
+}
+.cikis-buton {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-border-color: rgba(255, 255, 255, 0.6);
+    -fx-border-radius: 6;
+    -fx-padding: 5 12;
+    -fx-cursor: hand;
+}
+.cikis-buton:hover { -fx-background-color: rgba(255, 255, 255, 0.12); }
+
+.yan-menu {
+    -fx-background-color: white;
+    -fx-pref-width: 220;
+    -fx-padding: 18 12;
+    -fx-border-color: transparent #e1e7ee transparent transparent;
+}
+.menu-baslik {
+    -fx-text-fill: -renk-ikincil-yazi;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 6 10;
+}
+.menu-buton {
+    -fx-background-color: transparent;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 9 12;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+.menu-buton:hover   { -fx-background-color: #eaf1f8; }
+.menu-buton:pressed { -fx-background-color: #d9e7f4; }
+.menu-buton:disabled { -fx-opacity: 0.45; }
+
+.icerik-alani { -fx-background-color: #f3f5f8; }
+
+/* ===== Tablolar (sonraki adımlar) ===== */
+.table-view {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e1e7ee;
+    -fx-border-radius: 8;
+}
+.table-view .column-header { -fx-background-color: #f0f4f8; }

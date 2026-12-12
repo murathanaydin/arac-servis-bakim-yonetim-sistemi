@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Müşteri ana ekranı -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.aracservis.controller.MusteriAnaController">
+
+    <top>
+        <HBox styleClass="ust-bar" alignment="CENTER_LEFT" spacing="12">
+            <Label text="Araç Servis ve Bakım" styleClass="ust-bar-baslik"/>
+            <Label text="Müşteri Paneli" styleClass="panel-rozeti"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <VBox alignment="CENTER_RIGHT">
+                <Label fx:id="kullaniciAdiLabel" styleClass="ust-bar-kullanici"/>
+                <Label fx:id="rolLabel" styleClass="ust-bar-rol"/>
+            </VBox>
+            <Button text="Çıkış Yap" onAction="#cikisYap" styleClass="cikis-buton"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox styleClass="yan-menu" spacing="4">
+            <Label text="MENÜ" styleClass="menu-baslik"/>
+            <Button text="Ana Sayfa" onAction="#anaSayfaGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="Profilim" styleClass="menu-buton" maxWidth="Infinity" disable="true">
+                <tooltip><Tooltip text="Adım 3'te eklenecek"/></tooltip>
+            </Button>
+            <Button text="Araçlarım" styleClass="menu-buton" maxWidth="Infinity" disable="true">
+                <tooltip><Tooltip text="Adım 3'te eklenecek"/></tooltip>
+            </Button>
+            <Button text="Randevularım" styleClass="menu-buton" maxWidth="Infinity" disable="true">
+                <tooltip><Tooltip text="Adım 3'te eklenecek"/></tooltip>
+            </Button>
+            <Button text="Servis Geçmişi" styleClass="menu-buton" maxWidth="Infinity" disable="true">
+                <tooltip><Tooltip text="Adım 5'te eklenecek"/></tooltip>
+            </Button>
+            <Button text="İş Emri Takibi" styleClass="menu-buton" maxWidth="Infinity" disable="true">
+                <tooltip><Tooltip text="Adım 5'te eklenecek"/></tooltip>
+            </Button>
+        </VBox>
+    </left>
+
+    <center>
+        <StackPane fx:id="icerikAlani" styleClass="icerik-alani">
+            <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+        </StackPane>
+    </center>
+</BorderPane>
