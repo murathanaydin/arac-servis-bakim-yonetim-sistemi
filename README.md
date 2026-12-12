@@ -38,16 +38,6 @@ modellemesini ve **6 tasarım desenini** (Singleton, Factory, State, Observer, B
 - Tüm randevuları, iş emirlerini ve servis geçmişini listeleme
 - **Özet bilgiler:** bugünkü randevular, onay bekleyenler, açık iş emirleri, bu ay tamamlanan iş emri ve ciro, 7 günlük randevu yoğunluğu, iş emri durum dağılımı, servis türü yoğunluğu, personel performansı
 
-## Ekran Görüntüleri
-
-| Personel – İş Emirleri (State: butonlar duruma göre) | Müşteri – İş Emri Takibi (Observer: bildirimler) |
-|---|---|
-| ![İş emirleri](docs/ekran-goruntuleri/3_personel_is_emirleri.png) | ![İş emri takibi](docs/ekran-goruntuleri/5_musteri_is_emri_takibi.png) |
-| **Müşteri – Randevularım** | **Yönetici – Özet Bilgiler** |
-| ![Randevularım](docs/ekran-goruntuleri/2_musteri_randevularim.png) | ![Özet](docs/ekran-goruntuleri/6_yonetici_ozet.png) |
-
-Diğer görüntüler: [docs/ekran-goruntuleri](docs/ekran-goruntuleri)
-
 ## Kullanıcı Rolleri ve Rol Tabanlı Yetkiler
 
 | Yetki (`Yetki` enum) | Müşteri | Servis Personeli | Yönetici |
@@ -105,28 +95,60 @@ src/main/resources/com/aracservis/
 ├── db/schema.sql                Veritabanı şeması
 ├── view/*.fxml                  Ekranlar
 └── css/style.css                Görünüm
-docs/                            UML diyagramları, desen açıklamaları, sunum hazırlığı
+docs/                            UML diyagramları (png) ve tasarım deseni açıklamaları
 ```
 
 ## UML Diyagramları
 
-Tüm diyagramlar ve açıklamaları: **[docs/UML_DIYAGRAMLARI.md](docs/UML_DIYAGRAMLARI.md)**
-(kaynaklar: `docs/diyagramlar/*.puml`)
+Diyagramlar PlantUML ile hazırlanmıştır ve uygulamanın gerçek sınıf, metot ve tablo adlarıyla
+birebir uyumludur. Görseller: `docs/diyagramlar/png/`.
 
-| Diyagram | Dosya |
-|---|---|
-| Use-Case | [use_case.png](docs/diyagramlar/png/use_case.png) |
-| ER | [er_diyagrami.png](docs/diyagramlar/png/er_diyagrami.png) |
-| Class 1: `Kullanici` ve `BaseDao<T>` abstract class'ları, Factory, Singleton | [class_kullanici_ve_veri.png](docs/diyagramlar/png/class_kullanici_ve_veri.png) |
-| Class 2: İş emri; State, Observer, Builder, Strategy | [class_is_emri_desenleri.png](docs/diyagramlar/png/class_is_emri_desenleri.png) |
-| Sequence 1: Personel iş emrini tamamlar | [sequence_is_emri_tamamla.png](docs/diyagramlar/png/sequence_is_emri_tamamla.png) |
-| Sequence 2: Müşteri randevu oluşturur | [sequence_randevu_olustur.png](docs/diyagramlar/png/sequence_randevu_olustur.png) |
+### 1. Use-Case Diyagramı
+Üç kullanıcı rolü ve her rolün yapabildiği işlemler. Giriş, profil, şifre değiştirme ve çıkış
+tüm roller için ortaktır ("Kullanıcı" aktöründen kalıtım).
 
-### Use-Case Diyagramı
-![Use-Case](docs/diyagramlar/png/use_case.png)
+![Use-Case Diyagramı](docs/diyagramlar/png/use_case.png)
 
-### ER Diyagramı
-![ER](docs/diyagramlar/png/er_diyagrami.png)
+### 2. ER Diyagramı
+7 tablo, birincil anahtarlar (PK), yabancı anahtarlar (FK), benzersiz alanlar (UNIQUE) ve ilişkiler.
+
+![ER Diyagramı](docs/diyagramlar/png/er_diyagrami.png)
+
+| İlişki | Tür | Açıklama |
+|---|---|---|
+| kullanicilar → araclar | 1 – N | Bir müşterinin birden çok aracı olabilir |
+| araclar → randevular | 1 – N | Bir aracın birden çok randevusu olabilir |
+| servis_turleri → randevular | 1 – N | Her randevunun bir servis türü vardır |
+| randevular → is_emirleri | 1 – 0..1 | Bir randevudan en fazla bir iş emri açılır (`randevu_id UNIQUE`) |
+| kullanicilar → is_emirleri | 0..1 – N | İş emrine atanan servis personeli |
+| araclar → servis_gecmisi | 1 – N | Aracın tamamlanmış bakım/onarım kayıtları |
+| is_emirleri → servis_gecmisi | 1 – 0..1 | Her tamamlanan iş emri için bir geçmiş kaydı |
+| kullanicilar → bildirimler | 1 – N | Kullanıcıya gönderilen bildirimler |
+
+### 3. Class Diyagramı 1: Abstract class'lar, Factory ve Singleton
+Abstract class'lar **`Kullanici`** (→ `Musteri`, `ServisPersoneli`, `Yonetici`) ve **`BaseDao<T>`**
+(→ 8 DAO); Factory (`KullaniciFactory`); Singleton (`DatabaseConnection`, `SessionManager`).
+
+![Class Diyagramı 1](docs/diyagramlar/png/class_kullanici_ve_veri.png)
+
+### 4. Class Diyagramı 2: İş emri desenleri
+Abstract class **`IsEmriDurumu`** ve 6 durum (State), gözlemciler (Observer), `IsEmriBuilder`
+(Builder) ve ücret stratejileri (Strategy). `IsEmri`, State ve Strategy için bağlam (context),
+Observer için konudur (subject).
+
+![Class Diyagramı 2](docs/diyagramlar/png/class_is_emri_desenleri.png)
+
+### 5. Sequence Diyagramı 1: Servis personeli iş emrini tamamlar
+Tek işlemde State, Strategy, Observer ve Singleton'ın birlikte çalışması ve transaction
+(COMMIT / ROLLBACK) akışı.
+
+![Sequence Diyagramı 1](docs/diyagramlar/png/sequence_is_emri_tamamla.png)
+
+### 6. Sequence Diyagramı 2: Müşteri servis randevusu oluşturur
+Rol bazlı erişim kontrolü (müşteri yalnızca kendi aracı için randevu alabilir), kapasite ve
+çakışma kuralları.
+
+![Sequence Diyagramı 2](docs/diyagramlar/png/sequence_randevu_olustur.png)
 
 ## Tasarım Desenleri
 
@@ -197,11 +219,9 @@ sonra `src/main/java/com/aracservis/MainApp.java` dosyasına sağ tıklayıp **R
 
 ## Dokümantasyon
 
-| Belge | İçerik |
-|---|---|
-| [docs/UML_DIYAGRAMLARI.md](docs/UML_DIYAGRAMLARI.md) | Use-Case, ER, 2 Class ve 2 Sequence diyagramı |
-| [docs/TASARIM_DESENLERI.md](docs/TASARIM_DESENLERI.md) | 6 desen ve 4 abstract class'ın açıklaması |
-| [docs/SUNUM_HAZIRLIK.md](docs/SUNUM_HAZIRLIK.md) | Demo akışı ve olası sorular |
+- Tasarım desenleri ve abstract class'ların ayrıntılı açıklaması (amaç, uygulandığı sınıflar,
+  ilişkiler, desen kullanılmasaydı ortaya çıkacak sorun): **[docs/TASARIM_DESENLERI.md](docs/TASARIM_DESENLERI.md)**
+- UML diyagramları: bu dosyadaki [UML Diyagramları](#uml-diyagramları) bölümü ve `docs/diyagramlar/png/`
 
 ## Ekip Üyeleri
 
