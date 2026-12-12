@@ -74,11 +74,16 @@ public final class SceneManager {
         }
     }
 
+    /** Yüklenen alt ekran: kök düğüm ve controller'ı. */
+    public record Parca<C>(Parent kok, C controller) { }
+
     /** Ana ekranın orta alanına yerleştirilecek alt ekranları (ör. profil, araçlarım) yükler. */
-    public static Parent parcaYukle(String fxmlAdi) {
+    public static <C> Parca<C> parcaYukle(String fxmlAdi) {
         try {
-            return loaderOlustur(fxmlAdi).load();
-        } catch (IOException e) {
+            FXMLLoader loader = loaderOlustur(fxmlAdi);
+            Parent kok = loader.load();
+            return new Parca<>(kok, loader.getController());
+        } catch (IOException | RuntimeException e) {
             YetkisizErisimException yetkiHatasi = yetkiHatasiBul(e);
             if (yetkiHatasi != null) {
                 throw yetkiHatasi;

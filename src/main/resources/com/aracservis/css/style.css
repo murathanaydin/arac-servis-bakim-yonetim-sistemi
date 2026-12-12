@@ -135,3 +135,55 @@
     -fx-border-radius: 8;
 }
 .table-view .column-header { -fx-background-color: #f0f4f8; }
+
+/* ===== Adım 3: liste + form ekranları ===== */
+.kart-basligi { -fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 0 0 4 0; }
+.ipucu        { -fx-text-fill: -renk-ikincil-yazi; -fx-font-size: 11px; }
+.sayac-rozeti {
+    -fx-text-fill: -renk-ana-koyu;
+    -fx-background-color: #dde9f5;
+    -fx-background-radius: 10;
+    -fx-padding: 2 10;
+    -fx-font-size: 11px;
+}
+
+.menu-buton.secili {
+    -fx-background-color: #dde9f5;
+    -fx-text-fill: -renk-ana-koyu;
+    -fx-font-weight: bold;
+}
+
+.tehlike-buton {
+    -fx-background-color: white;
+    -fx-text-fill: #b3261e;
+    -fx-border-color: #e8b4b0;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+.tehlike-buton:hover { -fx-background-color: #fdecec; }
+
+.seffaf-kaydirma, .seffaf-kaydirma > .viewport { -fx-background-color: transparent; -fx-background: transparent; }
+
+.text-area { -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: #cfd8e3; }
+.text-area .content { -fx-background-color: white; }
+.combo-box { -fx-padding: 2 4; }
+
+.table-view .table-row-cell:selected { -fx-background-color: #d9e7f4; }
+.table-view .table-row-cell:selected .text { -fx-fill: -renk-yazi; }
+
+.date-cell.kapali-gun { -fx-text-fill: #b9c2cc; -fx-background-color: #f3f5f8; }
+
+/* Durum rozetleri */
+.rozet {
+    -fx-background-radius: 10;
+    -fx-padding: 2 9;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+.rozet-bekliyor     { -fx-background-color: #fff3d6; -fx-text-fill: #8a5a00; }
+.rozet-onaylandi    { -fx-background-color: #dde9f5; -fx-text-fill: #174a78; }
+.rozet-iptal_edildi { -fx-background-color: #f1f1f1; -fx-text-fill: #7a7a7a; }
+.rozet-tamamlandi   { -fx-background-color: #e7f6ec; -fx-text-fill: #1d6b3a; }
+.form-karti { -fx-padding: 22; }

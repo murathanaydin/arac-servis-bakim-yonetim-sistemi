@@ -57,4 +57,23 @@ public final class SessionManager {
         }
         return aktifKullanici;
     }
+
+    /**
+     * Bir müşteriye ait kayıt (araç, randevu...) üzerinde işlem yapılabilir mi?
+     *  - Müşteri: kendiYetkisi varsa ve kayıt kendisine aitse
+     *  - Personel/Yönetici: yonetimYetkisi varsa tüm müşterilerin kayıtları
+     * Böylece müşteriler yalnızca kendi kayıtlarına erişebilir.
+     */
+    public Kullanici kayitErisimKontrol(int kayitSahibiMusteriId, Yetki kendiYetkisi, Yetki yonetimYetkisi) {
+        if (aktifKullanici == null) {
+            throw new YetkisizErisimException("Bu işlem için önce giriş yapmalısınız.");
+        }
+        if (yonetimYetkisi != null && aktifKullanici.yetkiliMi(yonetimYetkisi)) {
+            return aktifKullanici;
+        }
+        if (aktifKullanici.yetkiliMi(kendiYetkisi) && aktifKullanici.getId() == kayitSahibiMusteriId) {
+            return aktifKullanici;
+        }
+        throw new YetkisizErisimException("Bu kayıt üzerinde işlem yapma yetkiniz bulunmamaktadır.");
+    }
 }

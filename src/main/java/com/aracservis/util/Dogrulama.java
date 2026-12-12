@@ -2,14 +2,18 @@ package com.aracservis.util;
 
 import com.aracservis.exception.IsKuraliException;
 
+import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Form alanları için ortak doğrulama kuralları. Hata durumunda IsKuraliException fırlatır. */
 public final class Dogrulama {
 
     private static final Pattern EMAIL = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
+    /** 05XX XXX XX XX biçiminde 11 haneli cep telefonu */
     private static final Pattern TELEFON = Pattern.compile("^05\\d{9}$");
     private static final Pattern AD = Pattern.compile("^[\\p{L} .'-]{2,50}$");
+    private static final Pattern PLAKA = Pattern.compile("^(\\d{2})([A-Z]{1,3})(\\d{2,5})$");
     public static final int MIN_SIFRE_UZUNLUGU = 6;
 
     private Dogrulama() { }
@@ -30,7 +34,7 @@ public final class Dogrulama {
     }
 
     public static String email(String deger) {
-        String temiz = zorunlu(deger, "E-posta").toLowerCase();
+        String temiz = zorunlu(deger, "E-posta").toLowerCase(Locale.ROOT); // Türkçe "I" → "ı" sorununu önler
         if (!EMAIL.matcher(temiz).matches()) {
             throw new IsKuraliException("Geçerli bir e-posta adresi giriniz (ör. ad@ornek.com).");
         }
@@ -45,6 +49,57 @@ public final class Dogrulama {
         }
         if (!TELEFON.matcher(temiz).matches()) {
             throw new IsKuraliException("Telefon numarası 05XX XXX XX XX biçiminde 11 haneli olmalıdır.");
+        }
+        return temiz;
+    }
+
+    /**
+     * Türk plaka kurallarına göre doğrular ve "34 ABC 123" biçimine getirir.
+     * İl kodu 01-81; 1 harf → 4-5 rakam, 2 harf → 3-4 rakam, 3 harf → 2-3 rakam.
+     */
+    public static String plaka(String deger) {
+        String sikistirilmis = zorunlu(deger, "Plaka").replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
+        Matcher m = PLAKA.matcher(sikistirilmis);
+        if (!m.matches()) {
+            throw new IsKuraliException("Plaka geçerli biçimde değil (ör. 34 ABC 123, 06 A 1234).");
+        }
+        int ilKodu = Integer.parseInt(m.group(1));
+        String harfler = m.group(2);
+        String rakamlar = m.group(3);
+        if (ilKodu < 1 || ilKodu > 81) {
+            throw new IsKuraliException("Plakadaki il kodu 01 ile 81 arasında olmalıdır.");
+        }
+        int r = rakamlar.length();
+        boolean gecerli = switch (harfler.length()) {
+            case 1 -> r == 4 || r == 5;
+            case 2 -> r == 3 || r == 4;
+            default -> r == 2 || r == 3;
+        };
+        if (!gecerli) {
+            throw new IsKuraliException("Plakadaki harf ve rakam sayısı uyumsuz (ör. 34 A 1234, 34 AB 123, 34 ABC 12).");
+        }
+        return m.group(1) + " " + harfler + " " + rakamlar;
+    }
+
+    /** Metni tam sayıya çevirir ve aralık kontrolü yapar. */
+    public static int tamSayi(String deger, String alanAdi, int min, int max) {
+        String temiz = zorunlu(deger, alanAdi).replace(".", "").replace(" ", "");
+        try {
+            int sayi = Integer.parseInt(temiz);
+            if (sayi < min || sayi > max) {
+                throw new IsKuraliException(alanAdi + " " + min + " ile " + max + " arasında olmalıdır.");
+            }
+            return sayi;
+        } catch (NumberFormatException e) {
+            throw new IsKuraliException(alanAdi + " alanına yalnızca rakam giriniz.");
+        }
+    }
+
+    /** Uzunluk sınırı olan serbest metin (marka, model, açıklama...). */
+    public static String metin(String deger, String alanAdi, int minUzunluk, int maxUzunluk) {
+        String temiz = zorunlu(deger, alanAdi);
+        if (temiz.length() < minUzunluk || temiz.length() > maxUzunluk) {
+            throw new IsKuraliException(alanAdi + " " + minUzunluk + "-" + maxUzunluk + " karakter olmalıdır.");
         }
         return temiz;
     }

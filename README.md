@@ -27,9 +27,9 @@ Controller (JavaFX ekranları)  →  Service (iş kuralları)  →  DAO (veri er
 
 | Paket | İçerik |
 |---|---|
-| `model` | Varlık sınıfları (`Kullanici` ve alt sınıfları, `Rol`, `Yetki`) |
-| `dao` | Veri erişim sınıfları (`BaseDao`, `KullaniciDao`) |
-| `service` | İş kuralları (`AuthService`) |
+| `model` | Varlık sınıfları (`Kullanici` ve alt sınıfları, `Arac`, `Randevu`, `ServisTuru` ...) |
+| `dao` | Veri erişim sınıfları (`BaseDao` ve tablo DAO'ları) |
+| `service` | İş kuralları (`AuthService`, `ProfilService`, `AracService`, `RandevuService`) |
 | `controller` | JavaFX ekran kontrolcüleri |
 | `factory` | Factory deseni sınıfları |
 | `util` | Veritabanı bağlantısı, oturum, ekran yönetimi, doğrulama |
@@ -43,6 +43,16 @@ Controller (JavaFX ekranları)  →  Service (iş kuralları)  →  DAO (veri er
 | Servis Personeli | Müşteri ve araç yönetimi, randevu onay/iptal, iş emri oluşturma ve takibi, servis ücreti |
 | Yönetici | Personel yönetimi, servis türleri, tüm randevu ve iş emirleri, özet bilgiler |
 
+## İş Kuralları (özet)
+
+- Plaka Türk plaka biçiminde olmalı (il kodu 01–81) ve sistemde benzersiz olmalıdır; kilometre azaltılamaz.
+- Randevular Pazartesi–Cumartesi 09:00–17:00 arasında, saat başlarında ve en fazla 60 gün sonrasına alınabilir.
+- Aynı saat diliminde en fazla 3 aktif randevu olabilir (atölye kapasitesi).
+- Bir aracın aynı gün içinde birden fazla aktif randevusu olamaz.
+- Müşteri randevusunu en geç 2 saat öncesine kadar ve iş emri açılmamışsa iptal edebilir.
+- Randevusu/servis kaydı bulunan araç, geçmişin korunması için silinemez.
+- Müşteriler yalnızca kendi profil, araç ve randevu kayıtlarına erişebilir.
+
 ## Tasarım Desenleri ve Abstract Class'lar
 
 | Desen / Yapı | Sınıflar | Amaç |
@@ -54,7 +64,7 @@ Controller (JavaFX ekranları)  →  Service (iş kuralları)  →  DAO (veri er
 | Strategy | *(planlandı)* | Servis ücreti hesaplama |
 | Builder | *(planlandı)* | İş emri nesnesi oluşturma |
 | Abstract Class 1 | `Kullanici` → `Musteri`, `ServisPersoneli`, `Yonetici` | Ortak kullanıcı özellikleri ve rol bazlı yetki davranışı |
-| Abstract Class 2 | `BaseDao<T>` → `KullaniciDao` | Tüm DAO'larda ortak CRUD işlemleri |
+| Abstract Class 2 | `BaseDao<T>` → `KullaniciDao`, `AracDao`, `ServisTuruDao`, `RandevuDao` | Tüm DAO'larda ortak CRUD işlemleri |
 | Abstract Class 3 | `AnaEkranController` → rol ana ekranları | Ortak ana ekran davranışı ve ekran erişim kontrolü |
 
 ## Kurulum ve Çalıştırma

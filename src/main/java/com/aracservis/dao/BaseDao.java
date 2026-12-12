@@ -42,14 +42,23 @@ public abstract class BaseDao<T> {
 
     public abstract void guncelle(T nesne);
 
+    /**
+     * Kayıt okurken kullanılan temel SELECT. Tablonun takma adı her zaman "t"dir.
+     * Başka tablolardan gösterim bilgisi gereken DAO'lar (ör. RandevuDao) bunu JOIN'li
+     * bir sorguyla değiştirir; bulById ve tumunuGetir otomatik olarak onu kullanır.
+     */
+    protected String temelSorgu() {
+        return "SELECT t.* FROM " + getTabloAdi() + " t";
+    }
+
     // ---------- Tüm DAO'lar için ortak CRUD işlemleri ----------
 
     public Optional<T> bulById(int id) {
-        return tekSorgula("SELECT * FROM " + getTabloAdi() + " WHERE id = ?", id);
+        return tekSorgula(temelSorgu() + " WHERE t.id = ?", id);
     }
 
     public List<T> tumunuGetir() {
-        return sorgula("SELECT * FROM " + getTabloAdi() + " ORDER BY id");
+        return sorgula(temelSorgu() + " ORDER BY t.id");
     }
 
     public void sil(int id) {

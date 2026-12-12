@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.aracservis.controller.MusteriRandevularController" spacing="16">
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Randevularım" styleClass="sayfa-basligi"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="filtreCombo" prefWidth="210"/>
+    </HBox>
+
+    <HBox spacing="18" VBox.vgrow="ALWAYS">
+        <!-- Randevu listesi -->
+        <VBox spacing="10" HBox.hgrow="ALWAYS">
+            <TableView fx:id="randevuTablosu" VBox.vgrow="ALWAYS">
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                <placeholder>
+                    <Label text="Randevu bulunamadı." styleClass="aciklama"/>
+                </placeholder>
+                <columns>
+                    <TableColumn fx:id="tarihSutunu" text="Tarih" prefWidth="95" minWidth="90"/>
+                    <TableColumn fx:id="saatSutunu" text="Saat" prefWidth="60" minWidth="55"/>
+                    <TableColumn fx:id="aracSutunu" text="Araç" prefWidth="100" minWidth="95"/>
+                    <TableColumn fx:id="servisSutunu" text="Servis Türü" prefWidth="130" minWidth="100"/>
+                    <TableColumn fx:id="durumSutunu" text="Durum" prefWidth="125" minWidth="120"/>
+                </columns>
+            </TableView>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Detay için satıra çift tıklayın." styleClass="aciklama" minWidth="-Infinity"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button minWidth="-Infinity" fx:id="detayButon" text="Detay" onAction="#seciliDetayGoster" styleClass="ikincil-buton"/>
+                <Button minWidth="-Infinity" fx:id="iptalButon" text="Randevuyu İptal Et" onAction="#iptalEt" styleClass="tehlike-buton"/>
+            </HBox>
+        </VBox>
+
+        <!-- Yeni randevu formu -->
+        <VBox styleClass="kart, form-karti" spacing="7" prefWidth="330" minWidth="330" maxHeight="-Infinity">
+            <Label text="Yeni Randevu" styleClass="kart-basligi"/>
+            <Label text="Araç *" styleClass="alan-etiketi"/>
+            <ComboBox fx:id="aracCombo" promptText="Araç seçiniz" maxWidth="Infinity"/>
+            <Label text="Servis türü *" styleClass="alan-etiketi"/>
+            <ComboBox fx:id="servisTuruCombo" promptText="Servis türü seçiniz" maxWidth="Infinity"/>
+            <HBox spacing="10">
+                <VBox spacing="7" HBox.hgrow="ALWAYS">
+                    <Label text="Tarih *" styleClass="alan-etiketi"/>
+                    <DatePicker fx:id="tarihPicker" promptText="gg.aa.yyyy" maxWidth="Infinity"/>
+                </VBox>
+                <VBox spacing="7" prefWidth="110">
+                    <Label text="Saat *" styleClass="alan-etiketi"/>
+                    <ComboBox fx:id="saatCombo" maxWidth="Infinity"/>
+                </VBox>
+            </HBox>
+            <Label text="Açıklama / şikâyet *" styleClass="alan-etiketi"/>
+            <TextArea fx:id="aciklamaArea" promptText="Örn: Fren yaparken ses geliyor." prefRowCount="3" wrapText="true"/>
+            <Label text="Çalışma saatleri: Pzt–Cmt 09:00–17:00" styleClass="ipucu"/>
+            <Label fx:id="formMesaj"/>
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button minWidth="-Infinity" text="Temizle" onAction="#formuTemizle" styleClass="ikincil-buton"/>
+                <Button minWidth="-Infinity" fx:id="olusturButon" text="Randevu Oluştur" onAction="#randevuOlustur" styleClass="birincil-buton"/>
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>

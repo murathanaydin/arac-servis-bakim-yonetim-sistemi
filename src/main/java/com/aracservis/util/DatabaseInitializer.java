@@ -70,6 +70,16 @@ public final class DatabaseInitializer {
                     "05004445566", "musteri123", "MUSTERI");
         }
 
+        // Hiç araç yoksa demo müşteriye örnek bir araç ekle
+        if (count(conn, "SELECT COUNT(*) FROM araclar") == 0) {
+            String sql = "INSERT INTO araclar (musteri_id, plaka, marka, model, model_yili, kilometre) "
+                    + "SELECT id, '34 ABC 123', 'Toyota', 'Corolla', 2019, 85000 FROM kullanicilar "
+                    + "WHERE email = 'musteri@aracservis.com'";
+            try (Statement st = conn.createStatement()) {
+                st.executeUpdate(sql);
+            }
+        }
+
         // Servis türleri boşsa örnek türleri ekle
         if (count(conn, "SELECT COUNT(*) FROM servis_turleri") == 0) {
             String sql = "INSERT INTO servis_turleri (ad, aciklama, fiyat) VALUES (?,?,?)";

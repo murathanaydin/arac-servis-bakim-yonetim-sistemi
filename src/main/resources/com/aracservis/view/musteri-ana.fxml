@@ -29,18 +29,12 @@
     </top>
 
     <left>
-        <VBox styleClass="yan-menu" spacing="4">
+        <VBox fx:id="yanMenu" styleClass="yan-menu" spacing="4">
             <Label text="MENÜ" styleClass="menu-baslik"/>
-            <Button text="Ana Sayfa" onAction="#anaSayfaGoster" styleClass="menu-buton" maxWidth="Infinity"/>
-            <Button text="Profilim" styleClass="menu-buton" maxWidth="Infinity" disable="true">
-                <tooltip><Tooltip text="Adım 3'te eklenecek"/></tooltip>
-            </Button>
-            <Button text="Araçlarım" styleClass="menu-buton" maxWidth="Infinity" disable="true">
-                <tooltip><Tooltip text="Adım 3'te eklenecek"/></tooltip>
-            </Button>
-            <Button text="Randevularım" styleClass="menu-buton" maxWidth="Infinity" disable="true">
-                <tooltip><Tooltip text="Adım 3'te eklenecek"/></tooltip>
-            </Button>
+            <Button fx:id="anaSayfaButon" text="Ana Sayfa" onAction="#anaSayfaGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="Profilim" onAction="#profilGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="Araçlarım" onAction="#araclarimGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="Randevularım" onAction="#randevularimGoster" styleClass="menu-buton" maxWidth="Infinity"/>
             <Button text="Servis Geçmişi" styleClass="menu-buton" maxWidth="Infinity" disable="true">
                 <tooltip><Tooltip text="Adım 5'te eklenecek"/></tooltip>
             </Button>
