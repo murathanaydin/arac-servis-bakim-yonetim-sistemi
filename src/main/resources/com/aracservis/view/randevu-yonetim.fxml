@@ -7,7 +7,6 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -77,9 +76,7 @@
             <Button fx:id="detayButon" text="Detay" onAction="#seciliDetay" styleClass="ikincil-buton" minWidth="-Infinity"/>
             <Button fx:id="guncelleButon" text="Güncelle" onAction="#guncelle" styleClass="ikincil-buton" minWidth="-Infinity"/>
             <Button fx:id="iptalButon" text="İptal Et" onAction="#iptalEt" styleClass="tehlike-buton" minWidth="-Infinity"/>
-            <Button text="İş Emri Oluştur" styleClass="ikincil-buton" disable="true" minWidth="-Infinity">
-                <tooltip><Tooltip text="Adım 5'te eklenecek"/></tooltip>
-            </Button>
+            <Button fx:id="isEmriButon" text="İş Emri Oluştur" onAction="#isEmriOlustur" styleClass="ikincil-buton" minWidth="-Infinity"/>
             <Button fx:id="onaylaButon" text="Onayla" onAction="#onayla" styleClass="birincil-buton" minWidth="-Infinity"/>
         </HBox>
     </HBox>

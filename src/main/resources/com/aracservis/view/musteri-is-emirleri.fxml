@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.aracservis.controller.MusteriIsEmirleriController" spacing="14">
+
+    <Label text="İş Emri Takibi" styleClass="sayfa-basligi"/>
+
+    <HBox spacing="18" VBox.vgrow="ALWAYS">
+        <VBox spacing="14" HBox.hgrow="ALWAYS">
+            <TableView fx:id="isEmriTablosu" VBox.vgrow="ALWAYS">
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                <placeholder><Label text="Henüz iş emriniz yok." styleClass="aciklama"/></placeholder>
+                <columns>
+                    <TableColumn fx:id="noSutunu" text="No" prefWidth="42" minWidth="40"/>
+                    <TableColumn fx:id="randevuSutunu" text="Randevu" prefWidth="125" minWidth="122"/>
+                    <TableColumn fx:id="plakaSutunu" text="Plaka" prefWidth="90" minWidth="85"/>
+                    <TableColumn fx:id="servisSutunu" text="Servis" prefWidth="110"/>
+                    <TableColumn fx:id="durumSutunu" text="Durum" prefWidth="130" minWidth="128"/>
+                    <TableColumn fx:id="ucretSutunu" text="Ücret" prefWidth="90"/>
+                </columns>
+            </TableView>
+            <VBox styleClass="kart, form-karti" spacing="8" prefHeight="210">
+                <Label fx:id="bildirimBasligi" text="Bildirimler" styleClass="kart-basligi"/>
+                <ListView fx:id="bildirimListesi" VBox.vgrow="ALWAYS" styleClass="bildirim-listesi">
+                    <placeholder><Label text="Bildiriminiz yok." styleClass="aciklama"/></placeholder>
+                </ListView>
+            </VBox>
+        </VBox>
+
+        <VBox styleClass="kart, form-karti" prefWidth="330" minWidth="330">
+            <ScrollPane fitToWidth="true" styleClass="seffaf-kaydirma" VBox.vgrow="ALWAYS">
+                <VBox fx:id="detayAlani" spacing="10"/>
+            </ScrollPane>
+        </VBox>
+    </HBox>
+</VBox>

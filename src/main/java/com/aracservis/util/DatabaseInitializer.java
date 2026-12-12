@@ -21,6 +21,7 @@ public final class DatabaseInitializer {
         Connection conn = DatabaseConnection.getInstance().getConnection();
         try {
             createTables(conn);
+            sutunlariGuncelle(conn);
             seedData(conn);
         } catch (SQLException | IOException e) {
             throw new IllegalStateException("Veritabanı hazırlanamadı: " + e.getMessage(), e);
@@ -43,6 +44,31 @@ public final class DatabaseInitializer {
                     st.execute(temiz);
                 }
             }
+        }
+    }
+
+    /**
+     * Önceki adımlarda oluşturulmuş veritabanlarında olmayan sütunları ekler
+     * (CREATE TABLE IF NOT EXISTS var olan tabloyu değiştirmez). Böylece eski veriler korunur.
+     */
+    private static void sutunlariGuncelle(Connection conn) throws SQLException {
+        sutunYoksaEkle(conn, "is_emirleri", "iscilik_ucreti", "REAL");
+        sutunYoksaEkle(conn, "is_emirleri", "parca_tutari", "REAL");
+        sutunYoksaEkle(conn, "is_emirleri", "ucret_turu", "TEXT");
+        sutunYoksaEkle(conn, "is_emirleri", "teslim_tarihi", "TEXT");
+    }
+
+    private static void sutunYoksaEkle(Connection conn, String tablo, String sutun, String tur) throws SQLException {
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("PRAGMA table_info(" + tablo + ")")) {
+            while (rs.next()) {
+                if (sutun.equalsIgnoreCase(rs.getString("name"))) {
+                    return;
+                }
+            }
+        }
+        try (Statement st = conn.createStatement()) {
+            st.execute("ALTER TABLE " + tablo + " ADD COLUMN " + sutun + " " + tur);
         }
     }
 

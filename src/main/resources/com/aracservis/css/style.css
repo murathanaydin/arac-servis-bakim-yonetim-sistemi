@@ -202,3 +202,29 @@
 .form-penceresi > .header-panel { -fx-background-color: #f0f4f8; }
 .form-penceresi > .header-panel .label { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -renk-ana-koyu; }
 .form-penceresi > .content { -fx-padding: 18 22 8 22; }
+
+/* ===== Adım 5: iş emri durumları ve durum akışı ===== */
+.rozet-isleme_alindi { -fx-background-color: #dde9f5; -fx-text-fill: #174a78; }
+.rozet-devam_ediyor  { -fx-background-color: #ece4fb; -fx-text-fill: #5b2a9e; }
+.rozet-teslim_edildi { -fx-background-color: #d5f0ea; -fx-text-fill: #0f5e4f; }
+
+.akis-adimi {
+    -fx-background-radius: 10;
+    -fx-padding: 2 8;
+    -fx-font-size: 11px;
+}
+.akis-gecti  { -fx-background-color: #e7f6ec; -fx-text-fill: #1d6b3a; }
+.akis-simdi  { -fx-background-color: -renk-ana; -fx-text-fill: white; -fx-font-weight: bold; }
+.akis-sonra  { -fx-background-color: #f0f2f5; -fx-text-fill: #8a96a3; }
+.akis-iptal  { -fx-background-color: #fdecec; -fx-text-fill: #a12a2a; -fx-font-weight: bold; }
+.akis-ok     { -fx-text-fill: #b9c2cc; }
+
+.ucret-onizleme {
+    -fx-background-color: #f0f4f8;
+    -fx-background-radius: 6;
+    -fx-padding: 8 10;
+    -fx-font-family: "Consolas", "Menlo", monospace;
+    -fx-font-size: 12px;
+}
+.bildirim-listesi .list-cell { -fx-padding: 6 8; }
+.bildirim-listesi .list-cell.okunmamis { -fx-font-weight: bold; }

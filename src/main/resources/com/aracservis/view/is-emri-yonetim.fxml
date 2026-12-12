@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.aracservis.controller.IsEmriYonetimController" spacing="14">
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="İş Emirleri" styleClass="sayfa-basligi"/>
+        <Label fx:id="sonucLabel" styleClass="sayac-rozeti"/>
+    </HBox>
+
+    <HBox styleClass="filtre-cubugu" spacing="10" alignment="CENTER_LEFT">
+        <TextField fx:id="aramaField" onAction="#listele" HBox.hgrow="ALWAYS" promptText="Müşteri adı veya plaka"/>
+        <ComboBox fx:id="durumCombo" prefWidth="210" promptText="Tüm durumlar"/>
+        <CheckBox fx:id="sadeceBanaKutusu" text="Sadece bana atananlar" minWidth="-Infinity"/>
+        <Button text="Filtrele" onAction="#listele" styleClass="birincil-buton" minWidth="-Infinity"/>
+        <Button text="Temizle" onAction="#filtreleriTemizle" styleClass="ikincil-buton" minWidth="-Infinity"/>
+    </HBox>
+
+    <HBox spacing="18" VBox.vgrow="ALWAYS">
+        <TableView fx:id="isEmriTablosu" HBox.hgrow="ALWAYS">
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+            <placeholder><Label text="İş emri bulunamadı. Onaylanmış randevulardan iş emri oluşturabilirsiniz." styleClass="aciklama"/></placeholder>
+            <columns>
+                <TableColumn fx:id="noSutunu" text="No" prefWidth="40" minWidth="38"/>
+                <TableColumn fx:id="randevuSutunu" text="Randevu" prefWidth="125" minWidth="122"/>
+                <TableColumn fx:id="plakaSutunu" text="Plaka" prefWidth="92" minWidth="88"/>
+                <TableColumn fx:id="musteriSutunu" text="Müşteri" prefWidth="110" minWidth="60"/>
+                <TableColumn fx:id="durumSutunu" text="Durum" prefWidth="130" minWidth="125"/>
+                <TableColumn fx:id="ucretSutunu" text="Ücret" prefWidth="95" minWidth="80"/>
+            </columns>
+        </TableView>
+
+        <VBox styleClass="kart, form-karti" spacing="12" prefWidth="330" minWidth="330">
+            <ScrollPane fitToWidth="true" styleClass="seffaf-kaydirma" VBox.vgrow="ALWAYS">
+                <VBox fx:id="detayAlani" spacing="10"/>
+            </ScrollPane>
+            <VBox fx:id="islemAlani" spacing="8"/>
+        </VBox>
+    </HBox>
+</VBox>

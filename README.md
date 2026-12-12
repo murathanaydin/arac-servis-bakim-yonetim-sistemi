@@ -31,7 +31,11 @@ Controller (JavaFX ekranları)  →  Service (iş kuralları)  →  DAO (veri er
 | `dao` | Veri erişim sınıfları (`BaseDao` ve tablo DAO'ları) |
 | `service` | İş kuralları (`AuthService`, `ProfilService`, `AracService`, `RandevuService`, `KullaniciYonetimService`, `ServisTuruService`) |
 | `controller` | JavaFX ekran kontrolcüleri |
-| `factory` | Factory deseni sınıfları |
+| `factory` | Factory deseni (`KullaniciFactory`) |
+| `state` | State deseni (iş emri durumları) |
+| `observer` | Observer deseni (iş emri gözlemcileri) |
+| `builder` | Builder deseni (`IsEmriBuilder`) |
+| `strategy` | Strategy deseni (ücret hesaplama) |
 | `util` | Veritabanı bağlantısı, oturum, ekran yönetimi, doğrulama |
 | `exception` | Uygulamaya özel hata türleri |
 
@@ -39,9 +43,9 @@ Controller (JavaFX ekranları)  →  Service (iş kuralları)  →  DAO (veri er
 
 | Rol | Ekranlar |
 |---|---|
-| Müşteri | Profilim, Araçlarım, Randevularım |
-| Servis Personeli | Profilim, Müşteriler ve Araçlar (arama: ad/soyad/telefon/plaka), Randevular (filtre, onay, güncelleme, iptal) |
-| Yönetici | Profilim, Servis Personeli, Servis Türleri, Randevular (salt okunur) |
+| Müşteri | Profilim, Araçlarım, Randevularım, Servis Geçmişi, İş Emri Takibi (bildirimlerle) |
+| Servis Personeli | Profilim, Müşteriler ve Araçlar (arama: ad/soyad/telefon/plaka), Randevular (filtre, onay, güncelleme, iptal, iş emri oluşturma), İş Emirleri (durum ilerletme, ücretlendirme), Servis Geçmişi |
+| Yönetici | Profilim, Servis Personeli, Servis Türleri, Randevular, İş Emirleri ve Servis Geçmişi (salt okunur) |
 
 ## Kullanıcı Rolleri
 
@@ -64,20 +68,37 @@ Controller (JavaFX ekranları)  →  Service (iş kuralları)  →  DAO (veri er
 - Personel silinmez, pasif yapılır; pasif hesaplar giriş yapamaz.
 - Randevuda kullanılmış servis türü silinemez, pasif yapılabilir; pasif türler yeni randevularda görünmez.
 - E-posta adresleri ve servis türü adları benzersizdir.
+- İş emri yalnızca onaylanmış randevu için ve randevu başına bir kez oluşturulabilir; iş emri açılmış randevu doğrudan iptal edilemez.
+- İş emri durum geçişleri State deseniyle denetlenir; bakım/onarım başlamış veya tamamlanmış iş emri iptal edilemez.
+- İş emri tamamlanırken ücret hesaplanır, servis geçmişine kayıt eklenir ve randevu "Tamamlandı" olur (tek transaction).
 
 ## Tasarım Desenleri ve Abstract Class'lar
 
-| Desen / Yapı | Sınıflar | Amaç |
+Projede **6 farklı tasarım deseni** kullanılmıştır (4 zorunlu + 2 ekip seçimi).
+
+| Desen | Sınıflar | Hangi problemi çözüyor? |
 |---|---|---|
-| Singleton | `DatabaseConnection`, `SessionManager` | Tek veritabanı bağlantısı ve tek oturum nesnesi |
-| Factory | `KullaniciFactory` | Rol bilgisinden doğru `Kullanici` alt sınıfını üretmek (veritabanından okuma, müşteri kaydı, personel ekleme) |
-| Observer | *(Adım 5)* | İş emri durumu değiştiğinde ilgili bileşenleri bilgilendirmek |
-| State | *(Adım 5)* | İş emri durum geçişlerini yönetmek |
-| Strategy | *(planlandı)* | Servis ücreti hesaplama |
-| Builder | *(planlandı)* | İş emri nesnesi oluşturma |
-| Abstract Class 1 | `Kullanici` → `Musteri`, `ServisPersoneli`, `Yonetici` | Ortak kullanıcı özellikleri ve rol bazlı yetki davranışı |
-| Abstract Class 2 | `BaseDao<T>` → `KullaniciDao`, `AracDao`, `ServisTuruDao`, `RandevuDao` | Tüm DAO'larda ortak CRUD işlemleri |
-| Abstract Class 3 | `AnaEkranController` → rol ana ekranları | Ortak ana ekran davranışı ve ekran erişim kontrolü |
+| **Singleton** | `DatabaseConnection`, `SessionManager` | Uygulama boyunca tek veritabanı bağlantısı ve tek oturum nesnesi kullanılır. |
+| **Factory** | `KullaniciFactory` | Rol bilgisinden (`MUSTERI`, `PERSONEL`, `YONETICI`) doğru `Kullanici` alt sınıfını üretir. Veritabanından okuma, müşteri kaydı ve personel ekleme aynı fabrikayı kullanır. |
+| **State** | `IsEmriDurumu` (soyut) → `BekliyorDurumu`, `IslemeAlindiDurumu`, `DevamEdiyorDurumu`, `TamamlandiDurumu`, `TeslimEdildiDurumu`, `IptalEdildiDurumu`; bağlam: `IsEmri` | İş emrinin hangi işlemi yapabileceğine o anki durum nesnesi karar verir; geçersiz geçişler (ör. "Bekliyor → Teslim") durum sınıfında engellenir. Arayüzdeki işlem butonları da `izinliIslemler()` ile durumdan gelir. |
+| **Observer** | `IsEmriGozlemcisi` → `MusteriBildirimGozlemcisi`, `ServisGecmisiGozlemcisi`, `RandevuDurumGozlemcisi`; konu: `IsEmri` | İş emri durumu değişince müşteriye bildirim gider, "Tamamlandı" olunca servis geçmişine kayıt eklenir, bağlı randevu güncellenir. `IsEmri` gözlemcilerin ne yaptığını bilmez. |
+| **Builder** *(ekip seçimi 1)* | `IsEmriBuilder` | Çok parçalı iş emri (randevu, personel, işlem listesi, açıklama, tahmini maliyet) adım adım ve okunabilir şekilde kurulur; tüm zorunlu alan kontrolleri `build()` içindedir. |
+| **Strategy** *(ekip seçimi 2)* | `UcretHesaplamaStratejisi` → `StandartUcretStratejisi`, `GarantiKapsamiStratejisi`, `SadikMusteriIndirimiStratejisi` | Tamamlanan işin ücreti seçilen stratejiyle hesaplanır (tam ücret / garanti: parça ücretsiz / sadık müşteri: %10 indirim). Yeni kampanya için yalnızca yeni sınıf eklenir. |
+
+| Abstract Class | Alt sınıflar | Ortak davranış |
+|---|---|---|
+| `Kullanici` | `Musteri`, `ServisPersoneli`, `Yonetici` | Ortak kullanıcı alanları, `yetkiliMi()` ile rol bazlı yetki kontrolü, rolün ana ekranı |
+| `BaseDao<T>` | `KullaniciDao`, `AracDao`, `ServisTuruDao`, `RandevuDao`, `IsEmriDao`, `ServisGecmisiDao`, `BildirimDao` | Bağlantı, parametreli sorgu, `bulById`, `tumunuGetir`, `sil`, hata yönetimi |
+| `IsEmriDurumu` | 6 durum sınıfı | State deseninin soyut durumu: varsayılan olarak her geçiş geçersizdir |
+| `AnaEkranController` | `MusteriAnaController`, `PersonelAnaController`, `YoneticiAnaController` | Ekran açılırken yetki kontrolü, menü, profil, çıkış |
+
+### İş emri durum akışı
+
+```
+Bekliyor ──İşleme Al──► İşleme Alındı ──Başlat──► Bakım/Onarım Devam Ediyor ──Tamamla (ücret)──► Tamamlandı ──Teslim Et──► Teslim Edildi
+   │                          │
+   └─────────İptal────────────┴──────────────► İptal Edildi
+```
 
 ## Kurulum ve Çalıştırma
 

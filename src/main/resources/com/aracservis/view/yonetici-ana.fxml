@@ -35,7 +35,9 @@
             <Button text="Profilim" onAction="#profilGoster" styleClass="menu-buton" maxWidth="Infinity"/>
             <Button text="Servis Personeli" onAction="#personelGoster" styleClass="menu-buton" maxWidth="Infinity"/>
             <Button text="Servis Türleri" onAction="#servisTurleriGoster" styleClass="menu-buton" maxWidth="Infinity"/>
-            <Button text="Randevular ve İş Emirleri" onAction="#randevularGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="Randevular" onAction="#randevularGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="İş Emirleri" onAction="#isEmirleriGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="Servis Geçmişi" onAction="#servisGecmisiGoster" styleClass="menu-buton" maxWidth="Infinity"/>
             <Button text="Özet Bilgiler" styleClass="menu-buton" maxWidth="Infinity" disable="true">
                 <tooltip><Tooltip text="Adım 6'te eklenecek"/></tooltip>
             </Button>

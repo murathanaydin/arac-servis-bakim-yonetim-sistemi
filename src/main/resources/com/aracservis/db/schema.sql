@@ -52,12 +52,16 @@ CREATE TABLE IF NOT EXISTS is_emirleri (
     yapilacak_islemler  TEXT    NOT NULL,
     aciklama            TEXT,
     tahmini_maliyet     REAL    NOT NULL DEFAULT 0 CHECK (tahmini_maliyet >= 0),
+    iscilik_ucreti      REAL,
+    parca_tutari        REAL,
     nihai_ucret         REAL    CHECK (nihai_ucret IS NULL OR nihai_ucret >= 0),
+    ucret_turu          TEXT,                     -- Strategy kodu (STANDART, GARANTI, SADIK_MUSTERI)
     durum               TEXT    NOT NULL DEFAULT 'BEKLIYOR'
                         CHECK (durum IN ('BEKLIYOR', 'ISLEME_ALINDI', 'DEVAM_EDIYOR',
                                          'TAMAMLANDI', 'TESLIM_EDILDI', 'IPTAL_EDILDI')),
     olusturma           TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
     tamamlanma          TEXT,
+    teslim_tarihi       TEXT,
     FOREIGN KEY (randevu_id)  REFERENCES randevular(id) ON DELETE CASCADE,
     FOREIGN KEY (personel_id) REFERENCES kullanicilar(id)
 );

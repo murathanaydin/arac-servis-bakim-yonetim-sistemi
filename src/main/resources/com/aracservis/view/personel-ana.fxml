@@ -35,12 +35,8 @@
             <Button text="Profilim" onAction="#profilGoster" styleClass="menu-buton" maxWidth="Infinity"/>
             <Button text="Müşteriler ve Araçlar" onAction="#musterilerGoster" styleClass="menu-buton" maxWidth="Infinity"/>
             <Button text="Randevular" onAction="#randevularGoster" styleClass="menu-buton" maxWidth="Infinity"/>
-            <Button text="İş Emirleri" styleClass="menu-buton" maxWidth="Infinity" disable="true">
-                <tooltip><Tooltip text="Adım 5'te eklenecek"/></tooltip>
-            </Button>
-            <Button text="Servis Geçmişi" styleClass="menu-buton" maxWidth="Infinity" disable="true">
-                <tooltip><Tooltip text="Adım 5'te eklenecek"/></tooltip>
-            </Button>
+            <Button text="İş Emirleri" onAction="#isEmirleriGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="Servis Geçmişi" onAction="#servisGecmisiGoster" styleClass="menu-buton" maxWidth="Infinity"/>
         </VBox>
     </left>
 

@@ -8,6 +8,7 @@ import com.aracservis.model.RandevuDurumu;
 import com.aracservis.model.RandevuFiltresi;
 import com.aracservis.model.ServisTuru;
 import com.aracservis.model.Yetki;
+import com.aracservis.service.IsEmriService;
 import com.aracservis.service.RandevuService;
 import com.aracservis.util.FormYardimcisi;
 import com.aracservis.util.MesajKutusu;
@@ -61,8 +62,10 @@ public class RandevuYonetimController {
     @FXML private Button onaylaButon;
     @FXML private Button guncelleButon;
     @FXML private Button iptalButon;
+    @FXML private Button isEmriButon;
 
     private final RandevuService randevuService = new RandevuService();
+    private final IsEmriService isEmriService = new IsEmriService();
     private boolean yonetebilir;
 
     @FXML
@@ -153,6 +156,18 @@ public class RandevuYonetimController {
         boolean degistirilebilir = r != null && r.getDurum().isAktif() && !r.isIsEmriVar();
         guncelleButon.setDisable(!degistirilebilir);
         iptalButon.setDisable(!degistirilebilir);
+        // İş emri yalnızca onaylanmış ve henüz iş emri açılmamış randevu için oluşturulabilir
+        isEmriButon.setDisable(r == null || r.getDurum() != RandevuDurumu.ONAYLANDI || r.isIsEmriVar());
+    }
+
+    @FXML
+    private void isEmriOlustur() {
+        Randevu r = secili();
+        if (r != null && IsEmriGorunumu.olusturmaFormu(r, isEmriService)) {
+            listele();
+            MesajKutusu.bilgi("İş emri oluşturuldu ve müşteriye bildirim gönderildi.\n"
+                    + "İş emrini \"İş Emirleri\" ekranından takip edebilirsiniz.");
+        }
     }
 
     @FXML

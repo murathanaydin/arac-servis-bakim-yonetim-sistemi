@@ -129,6 +129,28 @@ public abstract class BaseDao<T> {
         }
     }
 
+    private static final java.time.format.DateTimeFormatter DB_TARIH =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    /** LocalDateTime → "yyyy-MM-dd HH:mm" (null → null) */
+    protected static String tarihYaz(java.time.LocalDateTime t) {
+        return t == null ? null : t.format(DB_TARIH);
+    }
+
+    /** "yyyy-MM-dd HH:mm[:ss]" → LocalDateTime (null/boş → null) */
+    protected static java.time.LocalDateTime tarihOku(String metin) {
+        if (metin == null || metin.length() < 16) {
+            return null;
+        }
+        return java.time.LocalDateTime.parse(metin.substring(0, 16), DB_TARIH);
+    }
+
+    /** NULL olabilen REAL sütunu okur. */
+    protected static Double ondalikOku(ResultSet rs, String sutun) throws SQLException {
+        double d = rs.getDouble(sutun);
+        return rs.wasNull() ? null : d;
+    }
+
     private void parametreleriAyarla(PreparedStatement ps, Object... parametreler) throws SQLException {
         for (int i = 0; i < parametreler.length; i++) {
             Object p = parametreler[i];
