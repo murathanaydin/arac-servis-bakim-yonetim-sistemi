@@ -9,13 +9,13 @@ import com.aracservis.model.ServisTuru;
 import com.aracservis.service.AracService;
 import com.aracservis.service.RandevuService;
 import com.aracservis.util.FormMesaji;
+import com.aracservis.util.FormYardimcisi;
 import com.aracservis.util.MesajKutusu;
 import com.aracservis.util.TabloYardimcisi;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -91,17 +91,7 @@ public class MusteriRandevularController {
         servisTuruCombo.setItems(FXCollections.observableArrayList(randevuService.aktifServisTurleri()));
 
         // Takvimde geçmiş günler, Pazar ve 60 günden sonrası seçilemez
-        tarihPicker.setEditable(false);
-        tarihPicker.setDayCellFactory(p -> new DateCell() {
-            @Override
-            public void updateItem(LocalDate gun, boolean bos) {
-                super.updateItem(gun, bos);
-                if (!bos && gun != null && randevuService.gunUygunDegilMesaji(gun) != null) {
-                    setDisable(true);
-                    getStyleClass().add("kapali-gun");
-                }
-            }
-        });
+        FormYardimcisi.randevuTakvimi(tarihPicker, randevuService::gunUygunDegilMesaji);
         tarihPicker.valueProperty().addListener((o, e, gun) -> saatleriYenile(gun));
         saatleriYenile(null);
 

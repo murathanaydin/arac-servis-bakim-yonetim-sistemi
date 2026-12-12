@@ -1,6 +1,8 @@
 package com.aracservis.controller;
 
 import com.aracservis.model.Yetki;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 
 public class PersonelAnaController extends AnaEkranController {
 
@@ -13,5 +15,15 @@ public class PersonelAnaController extends AnaEkranController {
     protected String getKarsilamaMetni() {
         return "Sol menüden müşteri ve araç kayıtlarını yönetebilir, servis randevularını onaylayabilir, "
                 + "iş emri oluşturup bakım/onarım süreçlerini takip edebilirsiniz.";
+    }
+
+    @FXML
+    private void musterilerGoster(ActionEvent e) {
+        menuIcerigiAc(e, "personel-musteriler.fxml");
+    }
+
+    @FXML
+    private void randevularGoster(ActionEvent e) {
+        menuIcerigiAc(e, "randevu-yonetim.fxml");
     }
 }

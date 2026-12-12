@@ -75,4 +75,19 @@ public class KullaniciDao extends BaseDao<Kullanici> {
                         + "ORDER BY ad, soyad",
                 rol.name(), kalip, kalip, kalip, kalip, kalip);
     }
+
+    /**
+     * Personel ekranı için müşteri arama: ad, soyad, telefon, e-posta veya
+     * müşteriye ait herhangi bir aracın plakası ile eşleşen müşteriler.
+     */
+    public List<Kullanici> musteriAra(String aranan) {
+        String kalip = "%" + aranan.trim() + "%";
+        String plakaKalip = "%" + aranan.replaceAll("\\s", "") + "%";
+        return sorgula("SELECT * FROM kullanicilar k WHERE k.rol = 'MUSTERI' AND ("
+                        + "k.ad LIKE ? OR k.soyad LIKE ? OR (k.ad || ' ' || k.soyad) LIKE ? "
+                        + "OR k.telefon LIKE ? OR k.email LIKE ? "
+                        + "OR EXISTS (SELECT 1 FROM araclar a WHERE a.musteri_id = k.id "
+                        + "AND replace(a.plaka, ' ', '') LIKE ?)) ORDER BY k.ad, k.soyad",
+                kalip, kalip, kalip, kalip.replaceAll("\\s", ""), kalip, plakaKalip);
+    }
 }

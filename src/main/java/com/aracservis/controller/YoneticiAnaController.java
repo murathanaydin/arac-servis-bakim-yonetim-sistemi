@@ -1,6 +1,8 @@
 package com.aracservis.controller;
 
 import com.aracservis.model.Yetki;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 
 public class YoneticiAnaController extends AnaEkranController {
 
@@ -13,5 +15,20 @@ public class YoneticiAnaController extends AnaEkranController {
     protected String getKarsilamaMetni() {
         return "Sol menüden servis personelini ve servis türlerini yönetebilir, tüm randevu ve "
                 + "iş emirlerini listeleyebilir, servis özet bilgilerini görüntüleyebilirsiniz.";
+    }
+
+    @FXML
+    private void personelGoster(ActionEvent e) {
+        menuIcerigiAc(e, "yonetici-personel.fxml");
+    }
+
+    @FXML
+    private void servisTurleriGoster(ActionEvent e) {
+        menuIcerigiAc(e, "yonetici-servis-turleri.fxml");
+    }
+
+    @FXML
+    private void randevularGoster(ActionEvent e) {
+        menuIcerigiAc(e, "randevu-yonetim.fxml");
     }
 }

@@ -58,6 +58,20 @@ public final class SessionManager {
         return aktifKullanici;
     }
 
+    /** Verilen yetkilerden en az birine sahip olmayı gerektirir (ör. personel VEYA yönetici ekranı). */
+    public Kullanici herhangiYetkiGerektir(Yetki... yetkiler) {
+        if (aktifKullanici == null) {
+            throw new YetkisizErisimException("Bu işlem için önce giriş yapmalısınız.");
+        }
+        for (Yetki y : yetkiler) {
+            if (aktifKullanici.yetkiliMi(y)) {
+                return aktifKullanici;
+            }
+        }
+        throw new YetkisizErisimException(aktifKullanici.getRolAdi()
+                + " rolünün bu işlem için yetkisi bulunmamaktadır.");
+    }
+
     /**
      * Bir müşteriye ait kayıt (araç, randevu...) üzerinde işlem yapılabilir mi?
      *  - Müşteri: kendiYetkisi varsa ve kayıt kendisine aitse

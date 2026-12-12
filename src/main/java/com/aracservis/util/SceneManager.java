@@ -32,6 +32,15 @@ public final class SceneManager {
         anaPencere.setMinHeight(600);
     }
 
+    public static Stage anaPencere() {
+        return anaPencere;
+    }
+
+    /** Açılır pencerelerin de aynı görünümü kullanması için CSS adresi. */
+    public static String cssAdresi() {
+        return kaynak(CSS).toExternalForm();
+    }
+
     public static LoginController girisEkraninaGec() {
         return ekranaGec("login.fxml", "Giriş");
     }

@@ -28,6 +28,10 @@ public class ServisTuru {
         return fiyat == null ? "-" : String.format(java.util.Locale.forLanguageTag("tr-TR"), "%,.2f ₺", fiyat);
     }
 
+    public String getDurumMetni() {
+        return aktif ? "Aktif" : "Pasif";
+    }
+
     @Override
     public String toString() {
         return fiyat == null ? ad : ad + " (" + getFiyatMetni() + ")";

@@ -33,15 +33,9 @@
             <Label text="MENÜ" styleClass="menu-baslik"/>
             <Button fx:id="anaSayfaButon" text="Ana Sayfa" onAction="#anaSayfaGoster" styleClass="menu-buton" maxWidth="Infinity"/>
             <Button text="Profilim" onAction="#profilGoster" styleClass="menu-buton" maxWidth="Infinity"/>
-            <Button text="Servis Personeli" styleClass="menu-buton" maxWidth="Infinity" disable="true">
-                <tooltip><Tooltip text="Adım 4'te eklenecek"/></tooltip>
-            </Button>
-            <Button text="Servis Türleri" styleClass="menu-buton" maxWidth="Infinity" disable="true">
-                <tooltip><Tooltip text="Adım 4'te eklenecek"/></tooltip>
-            </Button>
-            <Button text="Randevular ve İş Emirleri" styleClass="menu-buton" maxWidth="Infinity" disable="true">
-                <tooltip><Tooltip text="Adım 6'te eklenecek"/></tooltip>
-            </Button>
+            <Button text="Servis Personeli" onAction="#personelGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="Servis Türleri" onAction="#servisTurleriGoster" styleClass="menu-buton" maxWidth="Infinity"/>
+            <Button text="Randevular ve İş Emirleri" onAction="#randevularGoster" styleClass="menu-buton" maxWidth="Infinity"/>
             <Button text="Özet Bilgiler" styleClass="menu-buton" maxWidth="Infinity" disable="true">
                 <tooltip><Tooltip text="Adım 6'te eklenecek"/></tooltip>
             </Button>

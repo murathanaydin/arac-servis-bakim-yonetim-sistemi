@@ -44,4 +44,13 @@ public class ServisTuruDao extends BaseDao<ServisTuru> {
     public List<ServisTuru> aktifTurler() {
         return sorgula(temelSorgu() + " WHERE t.aktif = 1 ORDER BY t.ad");
     }
+
+    public List<ServisTuru> adaGoreTumu() {
+        return sorgula(temelSorgu() + " ORDER BY t.aktif DESC, t.ad");
+    }
+
+    /** Bu türün kaç randevuda kullanıldığı (silme kontrolü). */
+    public int kullanimSayisi(int servisTuruId) {
+        return sayiSorgula("SELECT COUNT(*) FROM randevular WHERE servis_turu_id = ?", servisTuruId);
+    }
 }

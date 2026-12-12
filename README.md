@@ -29,11 +29,19 @@ Controller (JavaFX ekranları)  →  Service (iş kuralları)  →  DAO (veri er
 |---|---|
 | `model` | Varlık sınıfları (`Kullanici` ve alt sınıfları, `Arac`, `Randevu`, `ServisTuru` ...) |
 | `dao` | Veri erişim sınıfları (`BaseDao` ve tablo DAO'ları) |
-| `service` | İş kuralları (`AuthService`, `ProfilService`, `AracService`, `RandevuService`) |
+| `service` | İş kuralları (`AuthService`, `ProfilService`, `AracService`, `RandevuService`, `KullaniciYonetimService`, `ServisTuruService`) |
 | `controller` | JavaFX ekran kontrolcüleri |
 | `factory` | Factory deseni sınıfları |
 | `util` | Veritabanı bağlantısı, oturum, ekran yönetimi, doğrulama |
 | `exception` | Uygulamaya özel hata türleri |
+
+## Ekranlar
+
+| Rol | Ekranlar |
+|---|---|
+| Müşteri | Profilim, Araçlarım, Randevularım |
+| Servis Personeli | Profilim, Müşteriler ve Araçlar (arama: ad/soyad/telefon/plaka), Randevular (filtre, onay, güncelleme, iptal) |
+| Yönetici | Profilim, Servis Personeli, Servis Türleri, Randevular (salt okunur) |
 
 ## Kullanıcı Rolleri
 
@@ -52,13 +60,17 @@ Controller (JavaFX ekranları)  →  Service (iş kuralları)  →  DAO (veri er
 - Müşteri randevusunu en geç 2 saat öncesine kadar ve iş emri açılmamışsa iptal edebilir.
 - Randevusu/servis kaydı bulunan araç, geçmişin korunması için silinemez.
 - Müşteriler yalnızca kendi profil, araç ve randevu kayıtlarına erişebilir.
+- Yalnızca "Onay Bekliyor" durumundaki randevular onaylanabilir; iptal edilen/tamamlanan randevu güncellenemez.
+- Personel silinmez, pasif yapılır; pasif hesaplar giriş yapamaz.
+- Randevuda kullanılmış servis türü silinemez, pasif yapılabilir; pasif türler yeni randevularda görünmez.
+- E-posta adresleri ve servis türü adları benzersizdir.
 
 ## Tasarım Desenleri ve Abstract Class'lar
 
 | Desen / Yapı | Sınıflar | Amaç |
 |---|---|---|
 | Singleton | `DatabaseConnection`, `SessionManager` | Tek veritabanı bağlantısı ve tek oturum nesnesi |
-| Factory | `KullaniciFactory` | Veritabanındaki rol bilgisinden doğru `Kullanici` alt sınıfını üretmek |
+| Factory | `KullaniciFactory` | Rol bilgisinden doğru `Kullanici` alt sınıfını üretmek (veritabanından okuma, müşteri kaydı, personel ekleme) |
 | Observer | *(Adım 5)* | İş emri durumu değiştiğinde ilgili bileşenleri bilgilendirmek |
 | State | *(Adım 5)* | İş emri durum geçişlerini yönetmek |
 | Strategy | *(planlandı)* | Servis ücreti hesaplama |

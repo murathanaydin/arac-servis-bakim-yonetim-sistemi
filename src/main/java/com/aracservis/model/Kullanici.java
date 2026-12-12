@@ -71,6 +71,11 @@ public abstract class Kullanici {
     public boolean isAktif() { return aktif; }
     public void setAktif(boolean aktif) { this.aktif = aktif; }
 
+    /** TableView'de hesap durumunu göstermek için. */
+    public String getDurumMetni() {
+        return aktif ? "Aktif" : "Pasif";
+    }
+
     /** TableView'de rol sütunu göstermek için. */
     public String getRolAdi() {
         return getRol().getGorunenAd();

@@ -104,6 +104,44 @@ public final class Dogrulama {
         return temiz;
     }
 
+    /** Boş bırakılabilen metin; boşsa null döner. */
+    public static String metinOpsiyonel(String deger, String alanAdi, int maxUzunluk) {
+        if (deger == null || deger.isBlank()) {
+            return null;
+        }
+        String temiz = deger.trim();
+        if (temiz.length() > maxUzunluk) {
+            throw new IsKuraliException(alanAdi + " en fazla " + maxUzunluk + " karakter olabilir.");
+        }
+        return temiz;
+    }
+
+    /**
+     * Boş bırakılabilen tutar alanı (ör. fiyat). "1250", "1.250,50" ve "1250.5" biçimlerini kabul eder.
+     * Boşsa null döner.
+     */
+    public static Double tutarOpsiyonel(String deger, String alanAdi) {
+        if (deger == null || deger.isBlank()) {
+            return null;
+        }
+        String temiz = deger.trim().replace("₺", "").replace("TL", "").replace(" ", "");
+        if (temiz.contains(",")) {
+            temiz = temiz.replace(".", "").replace(",", ".");   // Türkçe biçim: 1.250,50
+        } else if (temiz.chars().filter(c -> c == '.').count() > 1
+                || temiz.matches("\\d{1,3}\\.\\d{3}")) {
+            temiz = temiz.replace(".", "");                       // 1.250 veya 1.250.000
+        }
+        try {
+            double tutar = Double.parseDouble(temiz);
+            if (tutar < 0 || tutar > 10_000_000) {
+                throw new IsKuraliException(alanAdi + " 0 ile 10.000.000 arasında olmalıdır.");
+            }
+            return Math.round(tutar * 100) / 100.0;
+        } catch (NumberFormatException e) {
+            throw new IsKuraliException(alanAdi + " geçerli bir tutar olmalıdır (ör. 1250 veya 1.250,50).");
+        }
+    }
+
     public static void sifre(String sifre, String sifreTekrar) {
         if (sifre == null || sifre.length() < MIN_SIFRE_UZUNLUGU) {
             throw new IsKuraliException("Şifre en az " + MIN_SIFRE_UZUNLUGU + " karakter olmalıdır.");

@@ -187,3 +187,18 @@
 .rozet-iptal_edildi { -fx-background-color: #f1f1f1; -fx-text-fill: #7a7a7a; }
 .rozet-tamamlandi   { -fx-background-color: #e7f6ec; -fx-text-fill: #1d6b3a; }
 .form-karti { -fx-padding: 22; }
+
+/* ===== Adım 4: filtre çubuğu, aktif/pasif rozetleri, form pencereleri ===== */
+.filtre-cubugu {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 12 14;
+    -fx-effect: dropshadow(gaussian, rgba(15, 35, 60, 0.08), 10, 0, 0, 2);
+}
+.rozet-aktif { -fx-background-color: #e7f6ec; -fx-text-fill: #1d6b3a; }
+.rozet-pasif { -fx-background-color: #f1f1f1; -fx-text-fill: #7a7a7a; }
+
+.form-penceresi { -fx-background-color: white; }
+.form-penceresi > .header-panel { -fx-background-color: #f0f4f8; }
+.form-penceresi > .header-panel .label { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -renk-ana-koyu; }
+.form-penceresi > .content { -fx-padding: 18 22 8 22; }

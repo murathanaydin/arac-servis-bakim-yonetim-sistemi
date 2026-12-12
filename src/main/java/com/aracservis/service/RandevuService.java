@@ -7,6 +7,7 @@ import com.aracservis.model.Arac;
 import com.aracservis.model.Kullanici;
 import com.aracservis.model.Randevu;
 import com.aracservis.model.RandevuDurumu;
+import com.aracservis.model.RandevuFiltresi;
 import com.aracservis.model.ServisTuru;
 import com.aracservis.model.Yetki;
 import com.aracservis.util.Dogrulama;
@@ -36,6 +37,11 @@ public class RandevuService {
         return servisTuruDao.aktifTurler();
     }
 
+    /** Randevu listesinde filtre seçeneği olarak tüm türler (pasifler dahil). */
+    public List<ServisTuru> filtreIcinServisTurleri() {
+        return servisTuruDao.adaGoreTumu();
+    }
+
     /** Oturumdaki müşterinin randevuları (yeniden eskiye). */
     public List<Randevu> randevularim() {
         Kullanici k = SessionManager.getInstance().yetkiGerektir(Yetki.KENDI_RANDEVULARINI_YONET);
@@ -44,6 +50,14 @@ public class RandevuService {
 
     /** Seçilen gün için kapasitesi dolmamış ve geçmemiş saatler. */
     public List<LocalTime> musaitSaatler(LocalDate gun) {
+        return musaitSaatler(gun, 0);
+    }
+
+    /**
+     * Randevu güncellenirken, randevunun kendisi kapasite hesabına katılmasın diye
+     * haricRandevuId verilir (yeni randevuda 0).
+     */
+    public List<LocalTime> musaitSaatler(LocalDate gun, int haricRandevuId) {
         List<LocalTime> saatler = new ArrayList<>();
         if (gun == null || gunUygunDegilMesaji(gun) != null) {
             return saatler;
@@ -51,8 +65,8 @@ public class RandevuService {
         LocalDateTime simdi = LocalDateTime.now();
         for (int saat = ServisAyarlari.ACILIS_SAATI; saat < ServisAyarlari.KAPANIS_SAATI; saat++) {
             LocalDateTime dilim = gun.atTime(saat, 0);
-            if (dilim.isAfter(simdi)
-                    && randevuDao.saatDilimiDolulugu(dilim, 0) < ServisAyarlari.SAAT_BASI_KAPASITE) {
+            if (dilim.isAfter(simdi) && randevuDao.saatDilimiDolulugu(dilim, haricRandevuId)
+                    < ServisAyarlari.SAAT_BASI_KAPASITE) {
                 saatler.add(LocalTime.of(saat, 0));
             }
         }
@@ -83,39 +97,9 @@ public class RandevuService {
         SessionManager.getInstance().kayitErisimKontrol(arac.getMusteriId(),
                 Yetki.KENDI_RANDEVULARINI_YONET, Yetki.RANDEVU_YONET);
 
-        if (servisTuru == null) {
-            throw new IsKuraliException("Lütfen servis türünü seçiniz.");
-        }
-        ServisTuru tur = servisTuruDao.bulById(servisTuru.getId())
-                .filter(ServisTuru::isAktif)
-                .orElseThrow(() -> new IsKuraliException("Seçilen servis türü artık hizmet vermemektedir."));
-        if (gun == null) {
-            throw new IsKuraliException("Lütfen randevu tarihini seçiniz.");
-        }
-        String gunHatasi = gunUygunDegilMesaji(gun);
-        if (gunHatasi != null) {
-            throw new IsKuraliException(gunHatasi);
-        }
-        if (saat == null) {
-            throw new IsKuraliException("Lütfen randevu saatini seçiniz.");
-        }
-        if (saat.getMinute() != 0 || saat.getHour() < ServisAyarlari.ACILIS_SAATI
-                || saat.getHour() >= ServisAyarlari.KAPANIS_SAATI) {
-            throw new IsKuraliException("Randevular " + ServisAyarlari.ACILIS_SAATI + ":00 – "
-                    + (ServisAyarlari.KAPANIS_SAATI - 1) + ":00 arasında, saat başlarında oluşturulabilir.");
-        }
-        LocalDateTime tarihSaat = gun.atTime(saat);
-        if (!tarihSaat.isAfter(LocalDateTime.now())) {
-            throw new IsKuraliException("Geçmiş bir saate randevu oluşturulamaz.");
-        }
+        ServisTuru tur = servisTuruDogrula(servisTuru);
+        LocalDateTime tarihSaat = zamanVeKapasiteDogrula(arac.getId(), arac.getPlaka(), gun, saat, 0);
         String temizAciklama = Dogrulama.metin(aciklama, "Açıklama", 3, 500);
-
-        if (randevuDao.aracinGunlukAktifRandevusuVarMi(arac.getId(), gun, 0)) {
-            throw new IsKuraliException(arac.getPlaka() + " plakalı aracın bu tarihte zaten aktif bir randevusu var.");
-        }
-        if (randevuDao.saatDilimiDolulugu(tarihSaat, 0) >= ServisAyarlari.SAAT_BASI_KAPASITE) {
-            throw new IsKuraliException("Seçilen saat dolu. Lütfen başka bir saat seçiniz.");
-        }
 
         Randevu r = new Randevu();
         r.setAracId(arac.getId());
@@ -145,5 +129,116 @@ public class RandevuService {
                     + " saatten az kaldığı için çevrimiçi iptal yapılamaz. Lütfen servisle iletişime geçiniz.");
         }
         randevuDao.durumGuncelle(r.getId(), RandevuDurumu.IPTAL_EDILDI);
+    }
+
+    // ---------- Servis personeli / yönetici işlemleri ----------
+
+    /** Filtrelere göre tüm randevular (personel ve yönetici). */
+    public List<Randevu> randevulariListele(RandevuFiltresi filtre) {
+        SessionManager.getInstance().herhangiYetkiGerektir(
+                Yetki.RANDEVU_YONET, Yetki.TUM_RANDEVU_VE_IS_EMIRLERINI_LISTELE);
+        if (filtre.baslangic() != null && filtre.bitis() != null && filtre.bitis().isBefore(filtre.baslangic())) {
+            throw new IsKuraliException("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+        }
+        return randevuDao.filtrele(filtre);
+    }
+
+    /** Bekleyen randevuyu onaylar. */
+    public void onayla(int randevuId) {
+        SessionManager.getInstance().yetkiGerektir(Yetki.RANDEVU_YONET);
+        Randevu r = randevuGetir(randevuId);
+        if (r.getDurum() != RandevuDurumu.BEKLIYOR) {
+            throw new IsKuraliException("Yalnızca \"Onay Bekliyor\" durumundaki randevular onaylanabilir. "
+                    + "Bu randevunun durumu: " + r.getDurumMetni() + ".");
+        }
+        if (r.isGecmis()) {
+            throw new IsKuraliException("Saati geçmiş bir randevu onaylanamaz. Randevuyu güncelleyin veya iptal edin.");
+        }
+        randevuDao.durumGuncelle(r.getId(), RandevuDurumu.ONAYLANDI);
+    }
+
+    /** Personelin randevuyu iptal etmesi (müşteriden farklı olarak süre sınırı yoktur). */
+    public void personelIptal(int randevuId) {
+        SessionManager.getInstance().yetkiGerektir(Yetki.RANDEVU_YONET);
+        Randevu r = randevuGetir(randevuId);
+        if (!r.getDurum().isAktif()) {
+            throw new IsKuraliException("Durumu \"" + r.getDurumMetni() + "\" olan randevu iptal edilemez.");
+        }
+        if (r.isIsEmriVar()) {
+            throw new IsKuraliException("Bu randevu için iş emri oluşturulmuş. Önce iş emrini iptal ediniz.");
+        }
+        randevuDao.durumGuncelle(r.getId(), RandevuDurumu.IPTAL_EDILDI);
+    }
+
+    /** Personelin randevunun servis türünü, tarihini, saatini veya açıklamasını değiştirmesi. */
+    public Randevu randevuGuncelle(int randevuId, ServisTuru servisTuru, LocalDate gun,
+                                   LocalTime saat, String aciklama) {
+        SessionManager.getInstance().yetkiGerektir(Yetki.RANDEVU_YONET);
+        Randevu r = randevuGetir(randevuId);
+        if (!r.getDurum().isAktif()) {
+            throw new IsKuraliException("Durumu \"" + r.getDurumMetni() + "\" olan randevu güncellenemez.");
+        }
+        if (r.isIsEmriVar()) {
+            throw new IsKuraliException("İş emri oluşturulmuş randevunun tarihi değiştirilemez.");
+        }
+        ServisTuru tur = servisTuruDogrula(servisTuru);
+        LocalDateTime tarihSaat = zamanVeKapasiteDogrula(r.getAracId(), r.getPlaka(), gun, saat, r.getId());
+
+        r.setServisTuruId(tur.getId());
+        r.setServisTuruAdi(tur.getAd());
+        r.setTarihSaat(tarihSaat);
+        r.setAciklama(Dogrulama.metin(aciklama, "Açıklama", 3, 500));
+        randevuDao.guncelle(r);
+        return r;
+    }
+
+    // ---------- Ortak doğrulamalar ----------
+
+    private Randevu randevuGetir(int randevuId) {
+        return randevuDao.bulById(randevuId)
+                .orElseThrow(() -> new IsKuraliException("Randevu bulunamadı."));
+    }
+
+    private ServisTuru servisTuruDogrula(ServisTuru secilen) {
+        if (secilen == null) {
+            throw new IsKuraliException("Lütfen servis türünü seçiniz.");
+        }
+        return servisTuruDao.bulById(secilen.getId())
+                .filter(ServisTuru::isAktif)
+                .orElseThrow(() -> new IsKuraliException("Seçilen servis türü artık hizmet vermemektedir."));
+    }
+
+    /**
+     * Tarih/saat kurallarını, atölye kapasitesini ve aracın aynı gün çakışan randevusunu kontrol eder.
+     * Güncellemede randevunun kendisi hesaba katılmasın diye haricRandevuId verilir.
+     */
+    private LocalDateTime zamanVeKapasiteDogrula(int aracId, String plaka, LocalDate gun,
+                                                 LocalTime saat, int haricRandevuId) {
+        if (gun == null) {
+            throw new IsKuraliException("Lütfen randevu tarihini seçiniz.");
+        }
+        String gunHatasi = gunUygunDegilMesaji(gun);
+        if (gunHatasi != null) {
+            throw new IsKuraliException(gunHatasi);
+        }
+        if (saat == null) {
+            throw new IsKuraliException("Lütfen randevu saatini seçiniz.");
+        }
+        if (saat.getMinute() != 0 || saat.getHour() < ServisAyarlari.ACILIS_SAATI
+                || saat.getHour() >= ServisAyarlari.KAPANIS_SAATI) {
+            throw new IsKuraliException("Randevular " + ServisAyarlari.ACILIS_SAATI + ":00 – "
+                    + (ServisAyarlari.KAPANIS_SAATI - 1) + ":00 arasında, saat başlarında oluşturulabilir.");
+        }
+        LocalDateTime tarihSaat = gun.atTime(saat);
+        if (!tarihSaat.isAfter(LocalDateTime.now())) {
+            throw new IsKuraliException("Geçmiş bir saate randevu oluşturulamaz.");
+        }
+        if (randevuDao.aracinGunlukAktifRandevusuVarMi(aracId, gun, haricRandevuId)) {
+            throw new IsKuraliException(plaka + " plakalı aracın bu tarihte zaten aktif bir randevusu var.");
+        }
+        if (randevuDao.saatDilimiDolulugu(tarihSaat, haricRandevuId) >= ServisAyarlari.SAAT_BASI_KAPASITE) {
+            throw new IsKuraliException("Seçilen saat dolu. Lütfen başka bir saat seçiniz.");
+        }
+        return tarihSaat;
     }
 }

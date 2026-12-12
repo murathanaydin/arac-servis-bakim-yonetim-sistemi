@@ -2,12 +2,14 @@ package com.aracservis.dao;
 
 import com.aracservis.model.Randevu;
 import com.aracservis.model.RandevuDurumu;
+import com.aracservis.model.RandevuFiltresi;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 /** randevular tablosu için veri erişim sınıfı. */
@@ -77,6 +79,40 @@ public class RandevuDao extends BaseDao<Randevu> {
 
     public List<Randevu> musterininRandevulari(int musteriId) {
         return sorgula(temelSorgu() + " WHERE a.musteri_id = ? ORDER BY t.tarih_saat DESC", musteriId);
+    }
+
+    /** Personel/yönetici listesi: seçilen filtrelere göre dinamik WHERE oluşturur. */
+    public List<Randevu> filtrele(RandevuFiltresi f) {
+        StringBuilder sql = new StringBuilder(temelSorgu()).append(" WHERE 1 = 1");
+        List<Object> parametreler = new ArrayList<>();
+
+        if (f.baslangic() != null) {
+            sql.append(" AND substr(t.tarih_saat, 1, 10) >= ?");
+            parametreler.add(f.baslangic().toString());
+        }
+        if (f.bitis() != null) {
+            sql.append(" AND substr(t.tarih_saat, 1, 10) <= ?");
+            parametreler.add(f.bitis().toString());
+        }
+        if (f.metin() != null && !f.metin().isBlank()) {
+            String kalip = "%" + f.metin().trim() + "%";
+            String bosluksuz = "%" + f.metin().replaceAll("\\s", "") + "%";
+            sql.append(" AND ((k.ad || ' ' || k.soyad) LIKE ? OR k.telefon LIKE ? "
+                    + "OR replace(a.plaka, ' ', '') LIKE ?)");
+            parametreler.add(kalip);
+            parametreler.add(bosluksuz);
+            parametreler.add(bosluksuz);
+        }
+        if (f.servisTuru() != null) {
+            sql.append(" AND t.servis_turu_id = ?");
+            parametreler.add(f.servisTuru().getId());
+        }
+        if (f.durum() != null) {
+            sql.append(" AND t.durum = ?");
+            parametreler.add(f.durum().name());
+        }
+        sql.append(" ORDER BY t.tarih_saat");
+        return sorgula(sql.toString(), parametreler.toArray());
     }
 
     /** Verilen saat dilimindeki aktif randevu sayısı (atölye kapasitesi kontrolü). */
