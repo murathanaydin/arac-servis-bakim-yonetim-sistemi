@@ -1,0 +1,99 @@
+@startuml er_diyagrami
+!include _stil.iuml
+title Araç Servis ve Bakım Yönetim Sistemi – ER Diyagramı (SQLite)
+hide circle
+skinparam linetype ortho
+skinparam EntityBackgroundColor #ffffff
+skinparam EntityBorderColor #1f5f99
+
+entity "kullanicilar" as kullanicilar {
+  * **id** : INTEGER <<PK>>
+  --
+  * ad : TEXT
+  * soyad : TEXT
+  * email : TEXT <<UNIQUE>>
+  telefon : TEXT
+  * sifre_hash : TEXT
+  * rol : TEXT {MUSTERI, PERSONEL, YONETICI}
+  * aktif : INTEGER (0/1)
+  * olusturma : TEXT
+}
+
+entity "araclar" as araclar {
+  * **id** : INTEGER <<PK>>
+  --
+  * musteri_id : INTEGER <<FK>>
+  * plaka : TEXT <<UNIQUE>>
+  * marka : TEXT
+  * model : TEXT
+  * model_yili : INTEGER (1950–2100)
+  * kilometre : INTEGER (>= 0)
+}
+
+entity "servis_turleri" as servis_turleri {
+  * **id** : INTEGER <<PK>>
+  --
+  * ad : TEXT <<UNIQUE>>
+  aciklama : TEXT
+  fiyat : REAL (isteğe bağlı)
+  * aktif : INTEGER (0/1)
+}
+
+entity "randevular" as randevular {
+  * **id** : INTEGER <<PK>>
+  --
+  * arac_id : INTEGER <<FK>>
+  * servis_turu_id : INTEGER <<FK>>
+  * tarih_saat : TEXT
+  aciklama : TEXT
+  * durum : TEXT {BEKLIYOR, ONAYLANDI,\n IPTAL_EDILDI, TAMAMLANDI}
+  * olusturma : TEXT
+}
+
+entity "is_emirleri" as is_emirleri {
+  * **id** : INTEGER <<PK>>
+  --
+  * randevu_id : INTEGER <<FK, UNIQUE>>
+  personel_id : INTEGER <<FK>>
+  * yapilacak_islemler : TEXT
+  aciklama : TEXT
+  * tahmini_maliyet : REAL
+  iscilik_ucreti : REAL
+  parca_tutari : REAL
+  nihai_ucret : REAL
+  ucret_turu : TEXT (Strategy kodu)
+  * durum : TEXT (State kodu)
+  * olusturma : TEXT
+  tamamlanma : TEXT
+  teslim_tarihi : TEXT
+}
+
+entity "servis_gecmisi" as servis_gecmisi {
+  * **id** : INTEGER <<PK>>
+  --
+  * arac_id : INTEGER <<FK>>
+  * is_emri_id : INTEGER <<FK, UNIQUE>>
+  * tarih : TEXT
+  * kilometre : INTEGER
+  * yapilan_islemler : TEXT
+  * ucret : REAL
+}
+
+entity "bildirimler" as bildirimler {
+  * **id** : INTEGER <<PK>>
+  --
+  * kullanici_id : INTEGER <<FK>>
+  * mesaj : TEXT
+  * okundu : INTEGER (0/1)
+  * tarih : TEXT
+}
+
+kullanicilar ||--o{ araclar : "sahibi\n(musteri_id)"
+araclar ||--o{ randevular : "arac_id"
+servis_turleri ||--o{ randevular : "servis_turu_id"
+randevular ||--o| is_emirleri : "randevu_id\n(en fazla 1)"
+kullanicilar |o--o{ is_emirleri : "atanan personel\n(personel_id)"
+araclar ||--o{ servis_gecmisi : "arac_id"
+is_emirleri ||--o| servis_gecmisi : "is_emri_id"
+kullanicilar ||--o{ bildirimler : "kullanici_id"
+@enduml

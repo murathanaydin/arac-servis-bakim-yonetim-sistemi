@@ -1,0 +1,75 @@
+@startuml sequence_is_emri_tamamla
+!include _stil.iuml
+title Sequence Diyagramı 1 – Servis Personeli İş Emrini Tamamlar\n(State + Strategy + Observer + Singleton, tek transaction)
+skinparam sequenceParticipantBackgroundColor #e8f0f8
+skinparam sequenceParticipantBorderColor #1f5f99
+skinparam sequenceLifeLineBorderColor #9aa9b8
+skinparam sequenceGroupBorderColor #9aa9b8
+autonumber
+
+actor "Servis Personeli" as P
+participant ":IsEmriYonetimController" as C
+participant "IsEmriGorunumu\n(tamamlama formu)" as F
+participant ":IsEmriService" as S
+participant ":SessionManager\n<<Singleton>>" as SM
+participant "VeritabaniIslemi" as TX
+participant ":IsEmriDao" as D
+participant "ie : IsEmri" as IE
+participant "s : SadikMusteri\nIndirimiStratejisi" as ST
+participant ":DevamEdiyorDurumu" as DS
+participant ":ServisGecmisi\nGozlemcisi" as O1
+participant ":RandevuDurum\nGozlemcisi" as O2
+participant ":MusteriBildirim\nGozlemcisi" as O3
+
+P -> C : "Tamamla ve Ücretlendir" butonu
+C -> F : tamamlamaFormu(ie, service)
+F --> P : strateji, işçilik, parça formu\n(canlı ücret önizlemesi)
+P -> F : Sadık müşteri, 1000, 650 → "Tamamla"
+F -> S : tamamla(id, s, "1000", "650")
+S -> SM : yetkiGerektir(IS_EMRI_YONET)
+SM --> S : aktif personel
+S -> TX : calistir(() -> {...})
+activate TX
+note right of TX : BEGIN (autoCommit = false)
+TX -> S : islem.run()
+activate S
+S -> D : bulById(id)
+D --> S : ie  [durum = DevamEdiyorDurumu]
+S -> IE : gozlemcileriBagla(ie)\n→ gozlemciEkle(ServisGecmisi, RandevuDurum, MusteriBildirim)
+S -> IE : tamamla(s, 1000, 650)
+activate IE
+IE -> ST : hesapla(1000, 650)
+ST --> IE : UcretHesabi(indirim 165, KDV 297, toplam 1782)
+IE -> DS : tamamla(ie, hesap, "SADIK_MUSTERI")
+activate DS
+DS -> IE : ucretBilgisiniKaydet(hesap, kod)
+DS -> IE : setTamamlanma(now)
+DS -> IE : durumuDegistir(new TamamlandiDurumu())
+deactivate DS
+IE -> IE : gozlemcileriBilgilendir(DevamEdiyor, Tamamlandi)
+IE -> O1 : durumDegisti(ie, eski, yeni)
+O1 -> O1 : ServisGecmisiDao.ekle(kayıt)
+IE -> O2 : durumDegisti(ie, eski, yeni)
+O2 -> O2 : RandevuDao.durumGuncelle(TAMAMLANDI)
+IE -> O3 : durumDegisti(ie, eski, yeni)
+O3 -> O3 : BildirimDao.bildirimGonder(müşteri, mesaj)
+deactivate IE
+S -> D : guncelle(ie)
+deactivate S
+note right of TX : COMMIT\n(hata olursa ROLLBACK: hiçbiri kaydedilmez)
+deactivate TX
+S -> D : bulById(id)
+D --> S : güncel iş emri
+S --> F : ie [Tamamlandı, 1.782,00 ₺]
+F --> C : true
+C -> C : listele() → yalnızca "Aracı Teslim Et" butonu görünür
+C --> P : "İş emri tamamlandı; servis geçmişine işlendi\nve müşteriye bildirim gönderildi."
+
+group Geçersiz geçiş örneği (State) – arayüz bu butonu göstermez; servis yine de korur
+  note over C, S : "Bekliyor" durumundaki bir iş emri için\nservis doğrudan çağrılırsa
+  S -> IE : tamamla(...)
+  IE -> IE : BekliyorDurumu.tamamla()\n→ GecersizDurumGecisiException
+  S --> C : hata, ROLLBACK
+  C --> P : "Bekliyor durumundaki iş emri tamamlanamaz"
+end
+@enduml

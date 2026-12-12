@@ -228,3 +228,28 @@
 }
 .bildirim-listesi .list-cell { -fx-padding: 6 8; }
 .bildirim-listesi .list-cell.okunmamis { -fx-font-weight: bold; }
+
+/* ===== Adım 6: yönetici özet ekranı ===== */
+.ozet-kutusu {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 14 16;
+    -fx-spacing: 4;
+    -fx-effect: dropshadow(gaussian, rgba(15, 35, 60, 0.08), 10, 0, 0, 2);
+}
+.ozet-etiketi { -fx-text-fill: -renk-ikincil-yazi; -fx-font-size: 12px; }
+.ozet-degeri  { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: -renk-yazi; }
+
+.grafik-karti { -fx-padding: 16 18; }
+.chart { -fx-padding: 4 0 0 0; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-horizontal-grid-lines, .chart-vertical-grid-lines { -fx-stroke: #e8edf2; }
+.chart-alternative-row-fill, .chart-alternative-column-fill { -fx-fill: transparent; -fx-stroke: transparent; }
+.axis { -fx-tick-label-fill: -renk-ikincil-yazi; -fx-tick-label-font-size: 11px; }
+.axis-label { -fx-text-fill: -renk-ikincil-yazi; -fx-font-size: 11px; }
+.axis:bottom, .axis:left { -fx-border-color: transparent; }
+.chart-vertical-zero-line, .chart-horizontal-zero-line { -fx-stroke: #cfd8e3; }
+/* Tek seri, tek renk: çubuk rengi uygulamanın ana rengi; uçlar hafif yuvarlatılmış */
+.default-color0.chart-bar { -fx-bar-fill: #2a6fb0; -fx-background-radius: 4 4 0 0; }
+.bar-chart:horizontal .default-color0.chart-bar, .chart-bar.negative { -fx-background-radius: 0 4 4 0; }
+.sayi-sutunu { -fx-alignment: CENTER_RIGHT; }

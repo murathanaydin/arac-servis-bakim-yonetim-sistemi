@@ -41,4 +41,9 @@ public class YoneticiAnaController extends AnaEkranController {
     private void servisGecmisiGoster(ActionEvent e) {
         menuIcerigiAc(e, "servis-gecmisi.fxml");
     }
+
+    @FXML
+    private void ozetGoster(ActionEvent e) {
+        menuIcerigiAc(e, "yonetici-ozet.fxml");
+    }
 }
